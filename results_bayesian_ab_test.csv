@@ -1,0 +1,5 @@
+,0
+prob_treatment_better,1.0
+expected_absolute_lift,0.029678380879688014
+lift_ci_low,0.023110017243792712
+lift_ci_high,0.03626161871442788
