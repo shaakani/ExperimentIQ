@@ -11,7 +11,8 @@ Built to demonstrate hands-on experimentation methodology — the area most dire
 ```
 01_generate_data.py       Generates a simulated 40,000-user e-commerce A/B test dataset,
                            with a deliberate device_type confound baked in.
-02_ab_test_analysis.py    Raw conversion rates, lift, two-proportion z-test, 95% CI.
+02_ab_test_analysis.py    Raw conversion rates, lift, two-proportion z-test, 95% CI -
+                           cross-checked with an equivalent SQL query (SQLite).
 03_power_analysis.py      Sample size / power calculations for different minimum
                            detectable effects (MDE).
 04_causal_adjustment.py   Logistic regression adjusting for device_type, country, and
@@ -30,6 +31,7 @@ Run in order: `python3 01_generate_data.py`, then 02 through 05.
 - Absolute lift: +2.97pp (95% CI: 2.32pp to 3.62pp)
 - Relative lift: +26.2%
 - z = 8.88, p < 0.0001 — statistically significant
+- Conversion rates per variant were independently verified with a raw SQL query (SQLite `GROUP BY`) against the pandas computation - both approaches agree exactly, see `results_raw_ab_test.csv` and the "SQL CROSS-CHECK" output in `02_ab_test_analysis.py`.
 
 **Power analysis**
 - To reliably detect a 1.0pp lift at this baseline conversion rate (80% power, α=0.05), the experiment would need ~16,350 users per group. To detect a 2.0pp lift, ~4,230 per group. Our actual sample (~19,890/20,110 per group) achieved effectively full power against the observed ~3pp effect.

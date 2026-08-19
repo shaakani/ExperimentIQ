@@ -7,6 +7,7 @@ ExperimentIQ - Step 2: Core A/B test analysis.
 - 95% confidence interval for the difference in proportions
 - Effect size (Cohen's h)
 """
+import sqlite3
 import numpy as np
 import pandas as pd
 from statsmodels.stats.proportion import proportions_ztest, proportion_confint
@@ -21,6 +22,37 @@ conv_control, conv_treatment = control["purchases"].sum(), treatment["purchases"
 
 rate_control = conv_control / n_control
 rate_treatment = conv_treatment / n_treatment
+
+# --- SQL cross-check: compute the same per-variant conversion rates via a
+# real SQL query (SQLite) as a sanity check against the pandas computation ---
+con = sqlite3.connect(":memory:")
+df.to_sql("experiment_data", con, index=False)
+
+sql_result = pd.read_sql_query(
+    """
+    SELECT
+        variant,
+        COUNT(*) AS n,
+        SUM(purchases) AS conversions,
+        ROUND(1.0 * SUM(purchases) / COUNT(*), 6) AS conversion_rate
+    FROM experiment_data
+    GROUP BY variant
+    """,
+    con,
+)
+con.close()
+
+sql_rate_control = sql_result.loc[sql_result["variant"] == "control", "conversion_rate"].iloc[0]
+sql_rate_treatment = sql_result.loc[sql_result["variant"] == "treatment", "conversion_rate"].iloc[0]
+
+assert abs(sql_rate_control - rate_control) < 1e-6, "SQL/pandas mismatch on control rate!"
+assert abs(sql_rate_treatment - rate_treatment) < 1e-6, "SQL/pandas mismatch on treatment rate!"
+
+print("=" * 60)
+print("SQL CROSS-CHECK (SQLite)")
+print("=" * 60)
+print(sql_result.to_string(index=False))
+print("Match confirmed - SQL and pandas produce identical conversion rates.\n")
 
 absolute_lift = rate_treatment - rate_control
 relative_lift = absolute_lift / rate_control
