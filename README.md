@@ -38,7 +38,7 @@ Run in order: `python3 01_generate_data.py`, then 02 through 05.
 - Randomization wasn't perfectly clean in this simulated run: treatment users were disproportionately desktop users (39.0% desktop vs 30.7% in control), and desktop users convert at a meaningfully higher baseline rate regardless of the recommendation algorithm.
 - Naive (unadjusted) treatment effect: log-odds 0.267 (odds ratio 1.31)
 - Adjusted treatment effect (controlling for device_type, country, previous_activity): log-odds 0.234 (odds ratio 1.26)
-- **The naive estimate overstated the true treatment effect by ~12.3%** — a concrete demonstration of why covariate balance matters and how regression adjustment corrects for it.
+- **Covariate adjustment reduced the estimated treatment effect by ~12.3%** (log-odds 0.267 → 0.234) — demonstrating the impact of device imbalance on naive A/B estimates and how regression adjustment corrects for it.
 
 **Bayesian A/B test**
 - P(treatment conversion rate > control conversion rate) ≈ 100% given this sample size and effect
